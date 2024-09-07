@@ -1,0 +1,11 @@
+[apply]
+
+{"$SystemName.$DomainName";} = https://{"$SystemName.$DomainName";}/lm-reload
+
+{
+
+foreach my $srv (split(/[;,]/, ($lemonldap{'Reload'} || ''))){
+    my ($name,$url) = split(/=/, $srv);
+    $OUT .= "$name = $url\n";
+}
+}

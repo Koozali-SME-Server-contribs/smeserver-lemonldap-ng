@@ -1,0 +1,19 @@
+{
+
+# SOAP
+if (($llng->prop('SoapAllowFrom') || '') ne ''){
+    my $password = $llng->prop('SoapPassword') || 'secret';
+    $conf->{'Soap'} = '1';
+    $conf->{'globalStorage'} = 'Lemonldap::NG::Common::Apache::Session::SOAP';
+    $conf->{'globalStorageOptions'} = {
+        proxy          => "https://lemonsoap:$password\@soapsso.$domain/index.pl/sessions",
+        generateModule => 'Lemonldap::NG::Common::Apache::Session::Generate::SHA256'
+    };
+}
+else {
+    $conf->{'Soap'} = '0';
+}
+
+$OUT = '';
+
+}

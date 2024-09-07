@@ -1,0 +1,6 @@
+[handler]
+
+https = 1
+status = 0
+useRedirectOnError = 1
+

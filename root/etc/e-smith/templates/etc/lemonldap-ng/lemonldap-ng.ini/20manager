@@ -1,0 +1,10 @@
+
+[manager]
+{
+    $OUT .= (($lemonldap{'ManagerAuth'} || 'basic') eq 'self') ?
+        'protection = manager' : '';
+}
+
+[sessionsExplorer]
+
+

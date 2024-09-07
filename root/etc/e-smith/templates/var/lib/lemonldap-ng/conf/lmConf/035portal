@@ -1,0 +1,9 @@
+{
+
+# Portal elements
+$conf->{'portalDisplayRegister'} = 0;
+$conf->{'portalDisplayResetPassword'} = 0;
+
+$OUT = '';
+
+}

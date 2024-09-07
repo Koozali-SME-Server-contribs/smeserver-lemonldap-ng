@@ -1,0 +1,34 @@
+{
+
+# SSL Auth
+my $ssl = $llng->prop('SSLAuth') || '';
+
+if ($ssl eq 'optional' || $ssl eq 'require'){
+    # SSL Auth is enabled
+    # Configure common attributes
+    $conf->{'SSLLDAPField'} = 'uid';
+    $conf->{'SSLVar'} = 'SSL_CLIENT_S_DN_CN';
+    $conf->{'SSLRequire'} = '1';
+
+    if ($ssl eq 'optional'){
+         $conf->{'authentication'} = 'Multi SSL;LDAP';
+    }
+    else{
+         $conf->{'authentication'} = 'SSL';
+    }
+}
+else{
+    $conf->{'authentication'} = 'LDAP';
+}
+
+# Enable CAS issuer DB
+$conf->{'issuerDBCASActivation'} = 1;
+
+# default cookie settings
+$conf->{'securedCookie'} = 1 unless ($conf->{'securedCookie'});
+$conf->{'httpOnly'} = 1 unless ($conf->{'httpOnly'});
+
+
+$OUT = '';
+
+}

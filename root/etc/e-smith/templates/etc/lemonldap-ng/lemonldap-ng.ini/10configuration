@@ -1,0 +1,11 @@
+
+[configuration]
+
+type=File
+dirName = /var/lib/lemonldap-ng/conf
+globalStorageOptions=\{ 'generateModule' => 'Lemonldap::NG::Common::Apache::Session::Generate::SHA256' \}
+
+localStorage=Cache::FileCache
+localStorageOptions=\{ 'namespace' => 'localcache', 'default_expires_in' => 600, 'directory_umask' => '007', 'cache_root' => '/var/cache/lemonldap-ng', 'cache_depth' => 5, \}
+
+

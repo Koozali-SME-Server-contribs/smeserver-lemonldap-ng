@@ -1,0 +1,88 @@
+#!/usr/bin/perl -w
+#----------------------------------------------------------------------
+# copyright (C) 2010 Firewall-Services
+# daniel@firewall-services.com
+# 
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307  USA
+# 
+# Technical support for this program is available from Mitel Networks 
+# Please visit our web site www.mitel.com/sme/ for details.
+#----------------------------------------------------------------------
+
+use strict;
+use warnings;
+use esmith::DomainsDB;
+use esmith::ConfigDB;
+
+my $d = esmith::DomainsDB->open or die "Couldn't open DomainsDB\n";
+my $c = esmith::ConfigDB->open_ro() or die "Couldn't open ConfigDB\n";
+
+my $domain = $c->get('DomainName')->value;
+my $vhost;
+
+$vhost = $d->get("sso-manager.$domain");
+
+if (!$vhost){
+    $d->new_record("sso-manager.$domain",{
+        type         => 'domain',
+        Content      => 'Primary',
+        Description  => "LemonLDAP-NG Manager",
+        Nameservers  => 'internet',
+        TemplatePath => 'LemonLDAPManager',
+        Removable    => 'no',
+    });
+
+    unless ( system("/sbin/e-smith/signal-event", "domain-create", "sso-manager.$domain") == 0 ){
+        die "Failed to create domain sso-manager.$domain\n";
+    }
+}
+
+$vhost = $d->get("auth.$domain");
+
+if (!$vhost){
+    $d->new_record("auth.$domain",{
+        type         => 'domain',
+        Content      => 'Primary',
+        Description  => "LemonLDAP-NG Portal",
+        Nameservers  => 'internet',
+        TemplatePath => 'LemonLDAPPortal',
+        Removable    => 'no',
+    });
+
+    unless ( system("/sbin/e-smith/signal-event", "domain-create", "auth.$domain") == 0 ){
+        die "Failed to create domain auth.$domain\n";
+    }
+}
+
+$vhost = $d->get("soapsso.$domain");
+
+if (!$vhost){
+    $d->new_record("soapsso.$domain",{
+        type         => 'domain',
+        Content      => 'Primary',
+        Description  => "LemonLDAP-NG SOAP Handler",
+        Nameservers  => 'internet',
+        TemplatePath => 'LemonLDAPSoap',
+        Removable    => 'no',
+    });
+
+    unless ( system("/sbin/e-smith/signal-event", "domain-create", "soapsso.$domain") == 0 ){
+        die "Failed to create domain soapsso.$domain\n";
+    }
+}
+
+
+exit 0;
+

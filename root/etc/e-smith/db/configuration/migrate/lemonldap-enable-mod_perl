@@ -1,0 +1,12 @@
+{
+
+    my $mp = $DB->get('modPerl') || $DB->new_record("modPerl", { type => "service", status => "enabled" });
+
+    if ( ($mp->prop('status') || 'disabled') eq 'enabled'){
+        return "";
+    }
+    else{
+        $DB->set_prop('modPerl', 'status', 'enabled');
+    }
+
+}

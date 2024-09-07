@@ -1,0 +1,43 @@
+#!/usr/bin/perl -w
+#----------------------------------------------------------------------
+# copyright (C) 2011 Firewall-Services
+# daniel@firewall-services.com
+# 
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307  USA
+# 
+# Technical support for this program is available from Mitel Networks 
+# Please visit our web site www.mitel.com/sme/ for details.
+#----------------------------------------------------------------------
+
+use esmith::ConfigDB;
+use esmith::templates;
+
+my $c = esmith::ConfigDB->open_ro or die "Error opening ConfigDB\n";
+my $llng = $c->get('lemonldap');
+
+my $status = $llng->prop('status') || 'disabled';
+my $manual = $llng->prop('ManualConf') || 'disabled';
+
+# Don't touch the configuration if it's set to be manual
+# or if the service is disabled
+exit (0) if ($manual eq 'enabled' or $status ne 'enabled');
+
+processTemplate(
+        {   
+            TEMPLATE_PATH => "/var/lib/lemonldap-ng/conf/lmConf",
+            OUTPUT_FILENAME => "/var/lib/lemonldap-ng/conf/lmConf",
+        });
+
+exit (0);

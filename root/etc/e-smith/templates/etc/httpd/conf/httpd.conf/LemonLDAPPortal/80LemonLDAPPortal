@@ -1,0 +1,133 @@
+{
+
+use esmith::AccountsDB;
+my $a = esmith::AccountsDB->open_ro() or die "Couldn't open AccountsDB\n";
+
+if ( $port ne ($modSSL{'TCPPort'} || '443')){
+    $OUT .=<<"EOF";
+
+    #====================================================================
+    # HTTPS redirection for LemonLDAP::NG Portal
+    #====================================================================
+
+    RewriteEngine on
+    RewriteCond %{REQUEST_URI} !^/.well-known/acme-challenge/.*
+    RewriteRule ^/(.*|\$) https://%{HTTP_HOST}/\$1 \[L,R\]
+
+EOF
+    }
+else{
+
+    # SSL Authentication
+    my $SSLAuth = $lemonldap{'SSLAuth'} || 'disabled';
+    my $sslDirectives = '    # SSL Auth is disabled';
+    my $sogoWorkArround = '';
+    if ((-e '/etc/pki/tls/certs/cacert.pem') &&
+        ($SSLAuth =~ m/^(require)|(optional)$/)) {
+        $sslDirectives =<<"HERE";
+    <LocationMatch "^/(\$|\\?url=.*|cas/login.*)">
+        SSLVerifyClient $SSLAuth
+        SSLVerifyDepth 1
+        SSLOptions +StdEnvVars
+        SSLUserName SSL_CLIENT_S_DN_CN
+    </LocationMatch>
+HERE
+    }
+    if (-e '/usr/lib/perl5/site_perl/Apache/FilterChangeLength.pm' ||
+        -e '/usr/share/perl5/vendor_perl/Apache/FilterChangeLength.pm'){
+        # Looks like iPasserelle groupware is installed
+        # SOPE doesn't supports chunked encoding
+        # the following makes it happy
+        # see http://sogo.nu/bugs/view.php?id=2408
+        $sogoWorkArround =<<"HERE";
+    <Location /cas>
+        BrowserMatch "SOPE/" downgrade-1.0
+        PerlOutputFilterHandler Apache::FilterChangeLength
+        Header set Access-Control-Allow-Origin '*'
+    </Location>
+HERE
+    }
+ 
+    $OUT .=<<"EOF";
+
+    SSLEngine On
+
+    PerlOptions +Parent
+
+    #====================================================================
+    # Apache configuration for LemonLDAP::NG Portal
+    #====================================================================
+
+    # DocumentRoot
+    DocumentRoot /var/lib/lemonldap-ng/portal/
+
+    <Perl>
+        require Lemonldap::NG::Portal::SharedConf;
+        Lemonldap::NG::Portal::SharedConf->compile(
+            qw(delete header cache read_from_client cookie redirect unescapeHTML));
+        # Uncomment this line if you use Lemonldap::NG menu
+        require Lemonldap::NG::Portal::Menu;
+    </Perl>
+
+    <Directory /var/lib/lemonldap-ng/portal/>
+        Order allow,deny
+        Allow from all
+        Options +ExecCGI +FollowSymlinks
+    </Directory>
+$sslDirectives
+$sogoWorkArround
+
+    # Perl script
+    <Files *.pl>
+        SetHandler perl-script
+        PerlResponseHandler ModPerl::Registry
+    </Files>
+
+    <IfModule mod_dir.c>
+        DirectoryIndex index.pl index.html
+    </IfModule>
+
+    # SAML2 Issuer
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteRule ^/saml/metadata /metadata.pl
+        RewriteRule ^/saml/.* /index.pl
+    </IfModule>
+
+    # CAS Issuer
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteRule ^/cas/.* /index.pl
+    </IfModule>
+
+    # OpenID Issuer
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteRule ^/openidserver/.* /index.pl
+    </IfModule>
+
+    <Location />
+        <IfModule mod_deflate.c>
+                AddOutputFilterByType DEFLATE text/html text/plain text/xml text/javascript text/css
+                SetOutputFilter DEFLATE
+                BrowserMatch ^Mozilla/4 gzip-only-text/html
+                BrowserMatch ^Mozilla/4\.0[678] no-gzip
+                BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+                SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png)\$ no-gzip dont-vary
+        </IfModule>
+        <IfModule mod_headers.c>
+                Header append Vary User-Agent env=!dont-vary
+        </IfModule>
+    </Location>
+    <Location /skins/>
+        <IfModule mod_expires.c>
+                ExpiresActive On
+                ExpiresDefault "access plus 1 month"
+        </IfModule>
+    </Location>
+
+EOF
+    }
+}
+
+

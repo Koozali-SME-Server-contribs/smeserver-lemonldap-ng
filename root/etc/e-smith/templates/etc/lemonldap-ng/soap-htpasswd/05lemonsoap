@@ -1,0 +1,6 @@
+{
+    my $pw = $lemonldap{'SoapPassword'} || 'secret';
+    my $res = `/usr/bin/htpasswd -bnm lemonsoap $pw`;
+    chomp($res);
+    $OUT .= $res;
+}

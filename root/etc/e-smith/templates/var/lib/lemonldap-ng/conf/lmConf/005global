@@ -1,0 +1,15 @@
+{
+
+# Global parameters
+$conf->{'domain'} = "$domain";
+$conf->{'portal'} = "https://auth.$domain/";
+$conf->{'storePassword'} = '0';
+$conf->{'portalUserAttr'} = 'cn' if (($conf->{'portalUserAttr'} || '_user') eq "_user");
+$conf->{'portalDisplayChangePassword'} = '0';
+$conf->{'syslog'} = 'auth';
+$conf->{'https'} = '1';
+$conf->{'port'} = '443';
+
+$OUT .= '';
+
+}

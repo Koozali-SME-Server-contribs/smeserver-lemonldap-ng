@@ -1,0 +1,14 @@
+#!/usr/bin/perl -w
+
+use esmith::Build::CreateLinks qw(:all);
+
+templates2events("/etc/lemonldap-ng/lemonldap-ng.ini", qw/webapps-update bootstrap-console-save/);
+templates2events("/etc/lemonldap-ng/soap-htpasswd", qw/webapps-update bootstrap-console-save/);
+
+event_link("lemonldap-init-domains", "webapps-update", "20");
+foreach my $event (qw/webapps-update network-create network-delete bootstrap-ldap-save remoteaccess-update/){
+    event_link("lemonldap-update-conf", "$event", "25");
+}
+
+safe_touch("root/etc/e-smith/templates/etc/lemonldap-ng/soap-htpasswd/template-begin");
+

@@ -1,0 +1,10 @@
+{
+
+if (($conf->{'notification'} || '0') eq '1'){
+    $conf->{'notificationStorage'} = 'File';
+    $conf->{'notificationStorageOptions'} = {
+        'dirName' => '/var/lib/lemonldap-ng/notifications'
+    },
+}
+
+}

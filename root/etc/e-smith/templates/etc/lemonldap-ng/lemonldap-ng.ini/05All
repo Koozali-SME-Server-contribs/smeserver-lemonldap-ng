@@ -5,3 +5,4 @@ globalStorageOptions = \{ 'Directory' => '/var/lib/lemonldap-ng/sessions/', 'Loc
 localSessionStorage=Cache::FileCache
 localSessionStorageOptions=\{ 'namespace' => 'sessions', 'default_expires_in' => '600', 'directory_umask' => '007', 'cache_root' => '/var/cache/lemonldap-ng', 'cache_depth' => 3, \}
 
+logLevel     = notice

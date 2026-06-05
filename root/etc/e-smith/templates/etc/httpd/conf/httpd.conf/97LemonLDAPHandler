@@ -4,7 +4,8 @@
 
 # Load LemonLDAP::NG Handler
 PerlOptions +GlobalRequest
-PerlRequire Lemonldap/NG/Handler.pm
+PerlModule Lemonldap::NG::Handler::ApacheMP2
+PerlModule Lemonldap::NG::Handler::ApacheMP2::Menu
 
 # Common error page and security parameters
 #ErrorDocument 403 http://auth.{$DomainName}/?lmError=403
@@ -18,11 +19,19 @@ PerlRequire Lemonldap/NG/Handler.pm
 Alias /lm-reload /etc/httpd/proxy/proxy.pac
 <Location /lm-reload>
     SSLRequireSSL on
-    Order deny,allow
-    Deny from all
-    Allow from {"$LocalIP $localAccess $externalSSLAccess";}
-    PerlHeaderParserHandler Lemonldap::NG::Handler->refresh
+    Require ip {"$LocalIP $localAccess $externalSSLAccess";}
+    SetHandler perl-script
+    PerlResponseHandler Lemonldap::NG::Handler::ApacheMP2->reload
 </Location>
+
+# Configuration reload mechanism (only 1 per physical server is
+# needed): choose your URL to avoid restarting Apache when
+# configuration change
+#<Location /reload>
+#    Require ip {"$LocalIP $localAccess $externalSSLAccess";}
+#    SetHandler perl-script
+#    PerlResponseHandler Lemonldap::NG::Handler::ApacheMP2->reload
+#</Location>
 
 # Uncomment this to activate status module
 #<Location /status>

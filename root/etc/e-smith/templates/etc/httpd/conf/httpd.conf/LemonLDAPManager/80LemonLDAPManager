@@ -33,69 +33,107 @@ EOF
 
     SSLEngine On
 
-    PerlOptions +Parent
+#    PerlOptions +Parent
 
     #====================================================================
     # Apache configuration for LemonLDAP::NG Manager
     #====================================================================
+    # FASTCGI CONFIGURATION
+    # ---------------------
 
+    # 1) URI management
+    RewriteEngine on
+
+    # For performances, you can delete the previous RewriteRule line after
+    # puttings html files: simply put the HTML results of differents modules
+    # (configuration, sessions, notifications) as manager.html, sessions.html,
+    # notifications.html and uncomment the 2 following lines:
+    # DirectoryIndex manager.html
+    # RewriteCond "%{REQUEST_URI}" "!\.html(?:/.*)?\$"
+
+    # REST URLs
+    RewriteCond "%{REQUEST_URI}" "!^/(?:static|doc|lib|javascript|favicon).*"
+    RewriteRule "^/(.+)\$" "/manager.fcgi/\$1" [PT,L]
+
+    RewriteCond "%{REQUEST_URI}" "!^/(?:static|doc|lib|javascript|favicon).*"
+    RewriteCond %{DOCUMENT_ROOT}/\$1 !-f
+    RewriteRule ^/(.*)\$ /manager.fcgi/\$1 [PT,L]
+
+    # 2) FastCGI engine
+    # You can choose any FastCGI system. Here is an example using mod_fcgid
+    # mod_fcgid configuration
+    FcgidMaxRequestLen 2000000
+    <Files *.fcgi>
+        SetHandler fcgid-script
+        Options +ExecCGI
+        header unset Lm-Remote-User
+        # INDISPENSABLE pour éviter l'erreur 400 Bad Request :
+        CGIPassAuth On
+    </Files>
+
+    # If you want to use mod_fastcgi, replace lines below by:
+    #FastCgiServer /usr/share/lemonldap-ng/manager/htdocs//manager.fcgi
+
+    # GLOBAL CONFIGURATION
+    # --------------------
     # DocumentRoot
-    DocumentRoot /var/lib/lemonldap-ng/manager/
-    <Directory /var/lib/lemonldap-ng/manager/>
-        Order deny,allow
-        Deny from all
-        Allow from $localAccess $externalSSLAccess
-        Options +ExecCGI +FollowSymlinks
-        $auth
-        Satisfy all
+    DocumentRoot /usr/share/lemonldap-ng/manager/htdocs/
+    <Location />
+        Require all granted
+
+        <IfModule mod_deflate.c>
+            AddOutputFilterByType DEFLATE text/html text/plain text/xml text/javascript text/css
+            SetOutputFilter DEFLATE
+            BrowserMatch ^Mozilla/4 gzip-only-text/html
+            BrowserMatch ^Mozilla/4\.0[678] no-gzip
+            BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+            SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png)$ no-gzip dont-vary
+        </IfModule>
+        <IfModule mod_headers.c>
+            Header append Vary User-Agent env=!dont-vary
+        </IfModule>
+    </Location>
+    # Static files (javascripts, HTML forms,...)
+
+    Alias /static/ /usr/share/lemonldap-ng/manager/htdocs/static//
+    <Directory /usr/share/lemonldap-ng/manager/htdocs/static/>
+        Require all granted
+        Options +FollowSymLinks
     </Directory>
 
     # On-line documentation
-    Alias /doc/ /var/lib/lemonldap-ng/doc/
-    Alias /fr-doc/ /var/lib/lemonldap-ng/fr-doc/
-    Alias /lib/ /var/lib/lemonldap-ng/doc/lib/
-    <Directory /var/lib/lemonldap-ng/doc/>
-        Order deny,allow
-        Allow from all
+    Alias /doc/ /usr/share/lemonldap-ng/doc/
+    Alias /lib/ /usr/share/lemonldap-ng/doc/pages/documentation/current/lib/
+    <Directory /usr/share/lemonldap-ng/doc/>
+        Require all granted
         ErrorDocument 404 /notfound.html
-        Options +FollowSymlinks
-        DirectoryIndex index.pl index.html
-    </Directory>
-    <Directory /var/lib/lemonldap-ng/fr-doc/>
-        Order deny,allow
-        Allow from all
-        ErrorDocument 404 /notfound.html
-        Options +FollowSymlinks
-        DirectoryIndex index.pl index.html
+        Options +FollowSymLinks
+        DirectoryIndex index.html start.html
     </Directory>
 
-    # Perl script
-    # Note: to avoid manager stay in memory, we don't use ModPerl::Registry
-    #       by default. Change this to increase manager performances
-    <Files *.pl>
-        #SetHandler cgi-script
-        SetHandler perl-script
-        PerlResponseHandler ModPerl::Registry
-    </Files>
+
+    <Directory /usr/share/lemonldap-ng/manager/htdocs/>
+        DirectoryIndex manager.fcgi index.fcgi index.html
+        Options +ExecCGI +FollowSymlinks
+        <RequireAll>
+        require ip $localAccess $externalSSLAccess
+        $auth
+        </RequireAll>
+    </Directory>
+
+#    Alias /fr-doc/ /var/lib/lemonldap-ng/fr-doc/
+#    <Directory /var/lib/lemonldap-ng/fr-doc/>
+#        Require all granted
+#        ErrorDocument 404 /notfound.html
+#        Options +FollowSymlinks
+#        DirectoryIndex index.html start.html
+#    </Directory>
 
     # Directory index
     <IfModule mod_dir.c>
-        DirectoryIndex index.pl index.html
+        DirectoryIndex index.fcgi index.html
     </IfModule>
 
-    <Location />
-        <IfModule mod_deflate.c>
-                AddOutputFilterByType DEFLATE text/html text/plain text/xml text/javascript text/css
-                SetOutputFilter DEFLATE
-                BrowserMatch ^Mozilla/4 gzip-only-text/html
-                BrowserMatch ^Mozilla/4\.0[678] no-gzip
-                BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
-                SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png)\$ no-gzip dont-vary
-        </IfModule>
-        <IfModule mod_headers.c>
-                Header append Vary User-Agent env=!dont-vary
-        </IfModule>
-    </Location>
     <Location /doc/>
         <IfModule mod_expires.c>
                 ExpiresActive On

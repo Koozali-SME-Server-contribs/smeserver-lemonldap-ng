@@ -5,6 +5,18 @@
         'protection = manager' : '';
 }
 
+; staticPrefix: relative (or URL) location of static HTML components
+staticPrefix = /static
+
+; docPrefix: relative (or URL) location of embedded documentation
+docPrefix = /doc
+
+; location of HTML templates directory
+templateDir  = /usr/share/lemonldap-ng/manager/htdocs/templates
+
+; languages: available languages for manager interface
+languages    = en, fr, it, vi, ar, tr, pl, zh_TW, es, he, pt_BR, ru
+
 [sessionsExplorer]
 
 

@@ -4,8 +4,8 @@
 my $num = $confAccess->saveConf($conf);
 
 if ($num > 0){
-    esmith::util::chownFile('www', 'www', "/var/lib/lemonldap-ng/conf/lmConf-$num");
-    chmod 0660, "/var/lib/lemonldap-ng/conf/lmConf-$num";
+    esmith::util::chownFile('www', 'www', "/var/lib/lemonldap-ng/conf/lmConf-$num.json");
+    chmod 0660, "/var/lib/lemonldap-ng/conf/lmConf-$num.json";
 }
 else {
     die "An error occured saving LemonLDAP::NG configuration: $num\n";

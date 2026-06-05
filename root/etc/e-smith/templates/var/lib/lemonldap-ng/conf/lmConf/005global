@@ -3,12 +3,26 @@
 # Global parameters
 $conf->{'domain'} = "$domain";
 $conf->{'portal'} = "https://auth.$domain/";
+$conf->{'samlOrganizationURL'} = "https://saml.$domain/";
+$conf->{'remoteGlobalStorageOptions'}{'ns'}= "https://auth.$domain/Lemonldap/NG/Common/PSGI/SOAPService";
+$conf->{'remoteGlobalStorageOptions'}{'proxy'}= "https://auth.$domain/sessions";
 $conf->{'storePassword'} = '0';
 $conf->{'portalUserAttr'} = 'cn' if (($conf->{'portalUserAttr'} || '_user') eq "_user");
 $conf->{'portalDisplayChangePassword'} = '0';
 $conf->{'syslog'} = 'auth';
 $conf->{'https'} = '1';
 $conf->{'port'} = '443';
+
+$conf->{'mailFrom'} = "admin\@$domain";
+
+$conf->{'applicationList'}{'2administration'}{"manager"}{"options"}{"uri"} = "http://sso-manager.$domain/manager.html"; 
+$conf->{'applicationList'}{'2administration'}{"notifications"}{"options"}{"uri"} = "http://sso-manager.$domain/notifications.html";
+$conf->{'applicationList'}{'2administration'}{"sessions"}{"options"}{"uri"} = "http://sso-manager.$domain/sessions.html";
+$conf->{'applicationList'}{'3documentation'}{"localdoc"}{"options"}{"uri"} = "http://sso-manager.$domain/doc/";
+
+delete $conf->{'applicationList'}{'1sample'};
+
+$conf->{'reloadUrls'}{'localhost'} = "https://$host.$domain/lm-reload";
 
 $OUT .= '';
 

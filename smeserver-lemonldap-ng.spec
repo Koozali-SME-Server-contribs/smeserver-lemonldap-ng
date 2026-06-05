@@ -5,7 +5,7 @@ Summary: LemonLDAP NG is a web SSO solution
 %define name smeserver-lemonldap-ng
 Name: %{name}
 %define version 0.2.19
-%define release 3
+%define release 4
 Version: 0.2.20
 Release: 1%{?dist}
 License: GPL
@@ -17,11 +17,12 @@ BuildArchitectures: noarch
 BuildRequires: smeserver-devtools
 BuildRoot: /var/tmp/%{name}-%{version}-%{release}-buildroot
 
-Requires: smeserver-base >= 5.2.0-56
+Requires: smeserver-base >= 11
 Requires: smeserver-ldap
 Requires: smeserver-webapps-common >= 0.1-8
-Requires: lemonldap-ng >= 1.4.1
-Requires: lemonldap-ng-fr-doc
+Requires: lemonldap-ng >= 2.22.3
+Requires:  mod_ldap
+#Requires: lemonldap-ng-fr-doc
 Requires: perl(Authen::Captcha)
 
 %description
@@ -30,6 +31,13 @@ to run LemonLDAP NG on your SME Server. It uses LDAP as authentication source
 but can also use SSL auth (either optional with a fallback to LDAP, or SSL required)
 
 %changelog
+* Wed Jun 03 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.2.19-4.sme
+- SME11 version
+- backup contribs [SME: 12012]
+- update event
+- rewrite templates
+- fully configure lmConf-*.json for auth/sso-manager and basics
+
 * Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 0.2.19-3.sme
 - Fix e-smith references in smeserver-lemonldap-ng [SME: 12732]
 
@@ -189,16 +197,15 @@ but can also use SSL auth (either optional with a fallback to LDAP, or SSL requi
 
 %build
 perl createlinks
-%{__mkdir_p} root/var/cache/lemonldap-ng
-%{__mkdir_p} root/var/lib/lemonldap-ng/notifications
+# already in emonldap-ng-common-2.22.3-1.el8.noarch
+#%{__mkdir_p} root/var/cache/lemonldap-ng
+#%{__mkdir_p} root/var/lib/lemonldap-ng/notifications
 
 %install
 /bin/rm -rf $RPM_BUILD_ROOT
 (cd root   ; /usr/bin/find . -depth -print | /bin/cpio -dump $RPM_BUILD_ROOT)
 /bin/rm -f %{name}-%{version}-filelist
 /sbin/e-smith/genfilelist $RPM_BUILD_ROOT \
-  --dir /var/cache/lemonldap-ng 'attr(0770,root,www)' \
-  --dir /var/lib/lemonldap-ng/notifications 'attr(0770,root,www)' \
   > %{name}-%{version}-filelist
 
 %files -f %{name}-%{version}-filelist

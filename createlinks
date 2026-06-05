@@ -12,3 +12,16 @@ foreach my $event (qw/webapps-update network-create network-delete bootstrap-lda
 
 safe_touch("root/etc/e-smith/templates/etc/lemonldap-ng/soap-htpasswd/template-begin");
 
+my $event="smeserver-lemonldap-ng-update";
+templates2events("/etc/lemonldap-ng/lemonldap-ng.ini", $event);
+templates2events("/etc/lemonldap-ng/soap-htpasswd", $event);
+event_link("lemonldap-init-domains", $event, "20");
+event_link("lemonldap-update-conf", $event, "25");
+templates2events("/etc/httpd/conf/httpd.conf", $event);
+safe_symlink("sigusr1", "root/etc/e-smith/events/$event/services2adjust/httpd-e-smith");
+
+use esmith::Build::Backup qw(:all);
+backup_includes("smeserver-lemonldap-ng", qw(
+/var/lib/lemonldap-ng/conf
+/var/lib/lemonldap-ng/notifications
+));

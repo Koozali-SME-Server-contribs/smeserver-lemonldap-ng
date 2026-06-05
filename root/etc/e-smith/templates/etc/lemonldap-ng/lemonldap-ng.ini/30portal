@@ -1,3 +1,12 @@
 
 [portal]
+; staticPrefix: relative (or URL) location of static HTML components
+staticPrefix = /static
+
+; location of HTML templates directory
+templateDir = /usr/share/lemonldap-ng/portal/templates
+
+; languages: available languages for portal interface
+languages    = en, fr, vi, it, ar, de, fi, tr, pl, zh_TW, es, pt_BR, he, ru, mfe, sk
+
 

@@ -4,7 +4,7 @@
 Summary: LemonLDAP NG is a web SSO solution
 %define name smeserver-lemonldap-ng
 Name: %{name}
-%define version 0.2.22
+%define version 2.22
 %define release 1
 Version: %{version}
 Release: %{release}%{?dist}
@@ -31,6 +31,9 @@ to run LemonLDAP NG on your SME Server. It uses LDAP as authentication source
 but can also use SSL auth (either optional with a fallback to LDAP, or SSL required)
 
 %changelog
+* Fri Jun 05 2026 Jean-Philippe Pialasse <jpp@koozali.org> 2.22-1.sme
+- up version 
+
 * Wed Jun 03 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.2.22-1.sme
 - SME11 version
 - backup contribs [SME: 12012]
